@@ -36,6 +36,11 @@
 #include <linux/of.h>
 #include <linux/of_device.h>
 #include <linux/of_gpio.h>
+#include <linux/pinctrl/consumer.h>
+#include <linux/pinctrl/pinctrl.h>
+#ifndef of_get_named_gpio_flags
+#define of_get_named_gpio_flags(np, prop, idx, flags) of_get_named_gpio(np, prop, idx)
+#endif
 #include <linux/of_irq.h>
 #include <linux/times.h>
 #include <linux/time.h>
@@ -1925,7 +1930,7 @@ static int fts_reset_mode(int mode)
 	} else if (mode < Touch_Report_Rate) {
 		fts_restore_mode_value(mode, GET_DEF_VALUE);
 	} else {
-		FTS_ERROR("mode:%d don't support");
+		FTS_ERROR("mode:%d don't support", mode);
 	}
 
 	FTS_INFO("mode:%d reset", mode);
@@ -1943,7 +1948,7 @@ static int fts_get_mode_value(int mode, int value_type)
 		value = xiaomi_touch_interfaces.touch_mode[mode][value_type];
 		/* FTS_INFO("mode:%d, value_type:%d, value:%d", mode, value_type, value); */
 	} else {
-		FTS_ERROR("mode:%d don't support");
+		FTS_ERROR("mode:%d don't support", mode);
 	}
 
 	return value;
@@ -2583,9 +2588,9 @@ static int fts_ts_probe(struct spi_device *spi)
 	return 0;
 }
 
-static int fts_ts_remove(struct spi_device *spi)
+static void fts_ts_remove(struct spi_device *spi)
 {
-	return fts_ts_remove_entry(spi_get_drvdata(spi));
+	fts_ts_remove_entry(spi_get_drvdata(spi));
 }
 
 static const struct spi_device_id fts_ts_id[] = {

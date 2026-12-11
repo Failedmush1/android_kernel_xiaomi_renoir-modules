@@ -182,7 +182,7 @@ static const struct file_operations xiaomitouch_dev_fops = {
 	.unlocked_ioctl = xiaomi_touch_dev_ioctl,
 	.compat_ioctl = xiaomi_touch_dev_ioctl,
 	.release = xiaomi_touch_dev_release,
-	.llseek	= no_llseek,
+	.llseek	= noop_llseek,
 };
 
 static struct xiaomi_touch xiaomi_touch_dev = {
@@ -1202,7 +1202,7 @@ static int xiaomi_touch_probe(struct platform_device *pdev)
 	pdata->raw_head = 0;
 	pdata->raw_tail = 0;
 	pdata->phy_base = virt_to_phys(pdata->raw_data);
-	pr_info("%s: kernel base:%lld, phy base:%lld\n", __func__,	(unsigned long)pdata->raw_data, (unsigned long)pdata->phy_base);
+	pr_info("%s: kernel base:0x%lx, phy base:0x%lx\n", __func__, (unsigned long)pdata->raw_data, (unsigned long)pdata->phy_base);
 	spin_lock_init(&pdata->raw_lock);
 	ret = xiaomi_touch_parse_dt(dev, pdata);
 	if (ret < 0) {
@@ -1217,7 +1217,7 @@ static int xiaomi_touch_probe(struct platform_device *pdev)
 	}
 	xiaomi_touch_device = &xiaomi_touch_dev;
 	if (!xiaomi_touch_dev.class)
-		xiaomi_touch_dev.class = class_create(THIS_MODULE, "touch");
+		xiaomi_touch_dev.class = class_create("touch");
 
 	if (!xiaomi_touch_dev.class) {
 		pr_err("%s create device class err\n", __func__);
@@ -1303,7 +1303,7 @@ parse_dt_err:
 	return ret;
 }
 
-static int xiaomi_touch_remove(struct platform_device *pdev)
+static void xiaomi_touch_remove(struct platform_device *pdev)
 {
 	int i;
 
@@ -1342,7 +1342,7 @@ static int xiaomi_touch_remove(struct platform_device *pdev)
 		touch_pdata->touch_data[1] = NULL;
 	}
 
-	return 0;
+	return;
 }
 
 static struct platform_driver xiaomi_touch_device_driver = {

@@ -19,7 +19,7 @@
 #include <linux/proc_fs.h>
 #include <linux/seq_file.h>
 #include <linux/uaccess.h>
-#include <linux/hwid.h>
+//#include <linux/hwid.h>
 
 #if LINUX_VERSION_CODE > KERNEL_VERSION(2, 6, 38)
 #include <linux/input/mt.h>
@@ -1103,20 +1103,8 @@ void goodix_match_fw(struct goodix_ts_core *ts_data)
 	if (is_lockdown_empty(ts_data->lockdown_info))
 		goodix_ts_get_lockdowninfo(ts_data);
 	if (goodix_get_panel_type(ts_data) < 0) {
-		switch (get_hw_version_platform()) {
-			case HARDWARE_PROJECT_K9:
-				ts->fw_name = TS_DEFAULT_FIRMWARE_K9;
-				ts->cfg_bin_name = TS_DEFAULT_CFG_BIN_K9;
-				break;
-			case HARDWARE_PROJECT_K9D:
-				ts->fw_name = TS_DEFAULT_FIRMWARE_K9D;
-				ts->cfg_bin_name = TS_DEFAULT_CFG_BIN_K9D;
-				break;
-			default:
-				ts->fw_name = TS_DEFAULT_FIRMWARE;
-				ts->cfg_bin_name = TS_DEFAULT_CFG_BIN;
-				break;
-		}
+		ts->fw_name = TS_DEFAULT_FIRMWARE_K9;
+		ts->cfg_bin_name = TS_DEFAULT_CFG_BIN_K9;
 
 	} else {
 		ts->fw_name = ts->config_array[ts->panel_index].gdx_fw_name;
@@ -1798,6 +1786,7 @@ static int goodix_esd_notifier_callback(struct notifier_block *nb,
 	case NOTIFY_FWUPDATE_START:
 	case NOTIFY_SUSPEND:
 		goodix_core_data->hw_ops->palm_on(goodix_core_data, false);
+		fallthrough;
 	case NOTIFY_ESD_OFF:
 		goodix_ts_esd_off(ts_esd->ts_core);
 		break;
@@ -1808,6 +1797,7 @@ static int goodix_esd_notifier_callback(struct notifier_block *nb,
 			goodix_core_data->hw_ops->charger_on(goodix_core_data, true);
 		if (goodix_core_data->palm_status)
 			goodix_core_data->hw_ops->palm_on(goodix_core_data, true);
+		fallthrough;
 	case NOTIFY_ESD_ON:
 		goodix_ts_esd_on(ts_esd->ts_core);
 		break;
@@ -3125,14 +3115,14 @@ err_out:
 	return ret;
 }
 
-static int goodix_ts_remove(struct platform_device *pdev)
+static void goodix_ts_remove(struct platform_device *pdev)
 {
 	struct goodix_ts_core *core_data = platform_get_drvdata(pdev);
 	struct goodix_ts_hw_ops *hw_ops = core_data->hw_ops;
 	struct goodix_ts_esd *ts_esd = &core_data->ts_esd;
 
 	if (goodix_unregister_all_module())
-		return -EBUSY;
+		return;
 
 	goodix_ts_unregister_notifier(&core_data->ts_notifier);
 
@@ -3156,7 +3146,7 @@ static int goodix_ts_remove(struct platform_device *pdev)
 #endif
 	}
 
-	return 0;
+	return;
 }
 
 #ifdef CONFIG_PM
