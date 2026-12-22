@@ -1,3 +1,4 @@
+#include <linux/version.h>
 #include "xiaomi_touch.h"
 
 static struct xiaomi_touch_pdata *touch_pdata;
@@ -1350,7 +1351,11 @@ static int xiaomi_touch_remove(struct platform_device *pdev)
 		touch_pdata->touch_data[1] = NULL;
 	}
 
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 11, 0)
 	return;
+#else
+	return 0;
+#endif
 }
 
 static struct platform_driver xiaomi_touch_device_driver = {

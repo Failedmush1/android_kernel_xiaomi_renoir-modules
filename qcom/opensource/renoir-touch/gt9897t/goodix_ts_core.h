@@ -6,7 +6,11 @@
 #include <linux/init.h>
 #include <linux/firmware.h>
 #include <linux/slab.h>
+#if __has_include(<linux/unaligned.h>)
 #include <linux/unaligned.h>
+#else
+#include <asm/unaligned.h>
+#endif
 #include <linux/vmalloc.h>
 #include <linux/kthread.h>
 #include <linux/delay.h>
