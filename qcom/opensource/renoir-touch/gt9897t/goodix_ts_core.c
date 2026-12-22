@@ -3155,7 +3155,11 @@ static int goodix_ts_remove(struct platform_device *pdev)
 #endif
 	}
 
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 11, 0)
 	return;
+#else
+	return 0;
+#endif
 }
 
 #ifdef CONFIG_PM
