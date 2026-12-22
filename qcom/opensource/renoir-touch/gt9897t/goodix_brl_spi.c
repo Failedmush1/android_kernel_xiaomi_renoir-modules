@@ -1,3 +1,4 @@
+#include <linux/version.h>
  /*
   * Goodix Touchscreen Driver
   * Copyright (C) 2020 - 2021 Goodix, Inc.
@@ -203,10 +204,18 @@ err_pdev:
 	return ret;
 }
 
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 11, 0)
 static void goodix_spi_remove(struct spi_device *spi)
 {
 	platform_device_unregister(goodix_pdev);
 }
+#else
+static int goodix_spi_remove(struct spi_device *spi)
+{
+	platform_device_unregister(goodix_pdev);
+	return 0;
+}
+#endif
 
 #ifdef CONFIG_OF
 static const struct of_device_id spi_matchs[] = {

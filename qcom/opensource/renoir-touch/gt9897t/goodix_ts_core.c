@@ -3125,8 +3125,13 @@ static int goodix_ts_remove(struct platform_device *pdev)
 	struct goodix_ts_hw_ops *hw_ops = core_data->hw_ops;
 	struct goodix_ts_esd *ts_esd = &core_data->ts_esd;
 
-	if (goodix_unregister_all_module())
+	if (goodix_unregister_all_module()) {
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 11, 0)
 		return;
+#else
+		return 0;
+#endif
+	}
 
 	goodix_ts_unregister_notifier(&core_data->ts_notifier);
 
