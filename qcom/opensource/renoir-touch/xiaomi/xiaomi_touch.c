@@ -1217,7 +1217,11 @@ static int xiaomi_touch_probe(struct platform_device *pdev)
 	}
 	xiaomi_touch_device = &xiaomi_touch_dev;
 	if (!xiaomi_touch_dev.class)
+		#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 4, 0)
 		xiaomi_touch_dev.class = class_create("touch");
+#else
+		xiaomi_touch_dev.class = class_create(THIS_MODULE, "touch");
+#endif
 
 	if (!xiaomi_touch_dev.class) {
 		pr_err("%s create device class err\n", __func__);
@@ -1303,7 +1307,11 @@ parse_dt_err:
 	return ret;
 }
 
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 11, 0)
 static void xiaomi_touch_remove(struct platform_device *pdev)
+#else
+static int xiaomi_touch_remove(struct platform_device *pdev)
+#endif
 {
 	int i;
 

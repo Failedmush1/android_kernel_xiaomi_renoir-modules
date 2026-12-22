@@ -3115,7 +3115,11 @@ err_out:
 	return ret;
 }
 
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 11, 0)
 static void goodix_ts_remove(struct platform_device *pdev)
+#else
+static int goodix_ts_remove(struct platform_device *pdev)
+#endif
 {
 	struct goodix_ts_core *core_data = platform_get_drvdata(pdev);
 	struct goodix_ts_hw_ops *hw_ops = core_data->hw_ops;
